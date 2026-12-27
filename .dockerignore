@@ -1,0 +1,14 @@
+# Secrets and runtime data: never send these to the build
+.env
+.env.*
+data/
+**/store/
+*.db
+
+.git
+.github
+**/.venv
+**/__pycache__
+**/tests
+**/*_test.go
+*.png

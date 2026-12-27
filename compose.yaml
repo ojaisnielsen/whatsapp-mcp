@@ -1,0 +1,25 @@
+services:
+  whatsapp-mcp:
+    build:
+      context: .
+      args:
+        PUID: ${PUID:-1026}
+        PGID: ${PGID:-100}
+    image: whatsapp-mcp:local
+    container_name: whatsapp-mcp
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+    # No published ports: reachable only as http://whatsapp-mcp:3000/mcp on the mcp network
+    networks:
+      - mcp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  mcp:
+    external: true
