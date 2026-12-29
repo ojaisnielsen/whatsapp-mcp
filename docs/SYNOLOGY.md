@@ -19,6 +19,7 @@ messages, unencrypted. Treat it like a password, including in backups.
    cp .env.docker.example .env && chmod 600 .env
    openssl rand -hex 32     # value for MCP_HTTP_TOKEN in .env
    mkdir data               # as your NAS user, not with sudo
+   mkdir -m 700 /volume1/docker/mcp-outbox   # same; once, shared with the client container
    ```
    Set `PUID`/`PGID` in `.env` (`id -u` / `id -g`). Decide on `WHATSAPP_FULL_HISTORY`
    now: it only takes effect while linking.
@@ -75,7 +76,10 @@ tools and leave everything that acts on your account to ask first:
 - Read tools query the local copy, so they return old messages without an error while
   WhatsApp is disconnected. Scheduled skills should call `connection_status` first.
 - File paths are resolved inside this container. `send_file` and `send_audio_message`
-  only accept files under `/data/outbox` (`data/outbox` on the NAS). `download_media`
+  only accept files under `/outbox`, or `/data/outbox` for converted voice messages.
+  `/outbox` is `/volume1/docker/mcp-outbox` on the NAS, read-only here. The Claude Code
+  container mounts it read/write at the same path, so it can put a file there, send it
+  and delete it. `download_media`
   returns a path Claude can't open; use `view_media`.
 - `transcribe_audio` needs a transcription service, which isn't included. See the
   README for `WHATSAPP_TRANSCRIPTION_*`.
