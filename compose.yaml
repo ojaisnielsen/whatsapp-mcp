@@ -10,8 +10,13 @@ services:
     restart: unless-stopped
     init: true
     env_file: .env
+    environment:
+      # /data/outbox is still needed for converted voice messages
+      WHATSAPP_MEDIA_ROOTS: /data/outbox:/outbox
     volumes:
       - ${DATA_DIR:-./data}:/data
+      # Files to send, put there by the client container (create the folder first)
+      - ${OUTBOX_DIR:-/volume1/docker/mcp-outbox}:/outbox:ro
     # No published ports: reachable only as http://whatsapp-mcp:3000/mcp on the mcp network
     networks:
       - mcp
