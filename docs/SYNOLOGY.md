@@ -84,6 +84,9 @@ tools and leave everything that acts on your account to ask first:
 - `transcribe_audio` needs a transcription service, which isn't included. See the
   README for `WHATSAPP_TRANSCRIPTION_*`.
 - The container log omits message text. `WHATSAPP_BRIDGE_VERBOSE=true` logs it all.
+- Memory is capped at `MEM_LIMIT` (256 MB) without swap. If the container restarts or a
+  tool call dies, check `sudo dmesg | grep -i "killed process"`, raise it in `.env` and
+  run `sudo docker compose up -d`.
 - The health check fails if the bridge stops, not if WhatsApp is unlinked.
 - `Cannot write to /data` although the owner looks right: the share's ACL grants access
   through the administrators group, which the container lacks. Give your user explicit
